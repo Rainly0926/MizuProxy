@@ -5,3 +5,5 @@ build/
 *.xcuserstate
 xcuserdata/
 DerivedData/
+desktop/node_modules/
+desktop/dist/

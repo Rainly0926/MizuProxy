@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MizuProxy</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">💧</div>
+        <div>
+          <div class="title">MizuProxy</div>
+          <div class="status-row">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText" class="status-text">已停止</span>
+          </div>
+        </div>
+      </div>
+      <button id="refreshBtn" class="icon-btn" title="重新同步">↻</button>
+    </header>
+
+    <section class="cards">
+      <button id="coreBtn" class="toggle-card">
+        <span class="card-icon">⚡</span>
+        <span class="card-meta">
+          <span class="card-title">代理核心</span>
+          <span id="coreSub" class="card-sub">點擊啟動</span>
+        </span>
+      </button>
+
+      <button id="proxyBtn" class="toggle-card">
+        <span class="card-icon">🌐</span>
+        <span class="card-meta">
+          <span class="card-title">系統代理</span>
+          <span id="proxySub" class="card-sub">未接管</span>
+        </span>
+      </button>
+    </section>
+
+    <section id="onlineSection" class="hidden">
+      <div class="segmented" id="modeControl">
+        <button data-mode="rule" class="seg-btn active">規則</button>
+        <button data-mode="global" class="seg-btn">全局</button>
+        <button data-mode="direct" class="seg-btn">直連</button>
+      </div>
+
+      <div class="traffic-bar">
+        <span id="upSpeed" class="up">↑ 0 B/s</span>
+        <span id="downSpeed" class="down">↓ 0 B/s</span>
+      </div>
+
+      <div id="groupsList" class="groups"></div>
+    </section>
+
+    <section id="offlineBox" class="offline-box"></section>
+
+    <div id="errorBox" class="error-box hidden"></div>
+    <pre id="logsBox" class="logs-box hidden"></pre>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <button id="configBtn" class="text-btn">配置目錄</button>
+        <button id="logsBtn" class="text-btn">日誌</button>
+      </div>
+      <button id="quitBtn" class="text-btn">結束</button>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

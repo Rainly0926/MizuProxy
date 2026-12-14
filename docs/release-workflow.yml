@@ -1,0 +1,76 @@
+name: Release MizuProxy
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build macOS app
+        run: |
+          chmod +x scripts/bundle_app.sh
+          ./scripts/bundle_app.sh
+          ditto -c -k --sequesterRsrc --keepParent build/MizuProxy.app "build/MizuProxy-${GITHUB_REF_NAME}-macOS-arm64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: build/MizuProxy-*.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install and build Windows portable exe
+        working-directory: desktop
+        run: |
+          npm install
+          npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: desktop/dist/*.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install and build Linux AppImage
+        working-directory: desktop
+        run: |
+          npm install
+          npm run build:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: desktop/dist/*.AppImage
+
+  publish-release:
+    needs: [build-macos, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            artifacts/macos-arm64/* \
+            artifacts/windows-x64/* \
+            artifacts/linux-x64/* \
+            --title "MizuProxy ${GITHUB_REF_NAME}" \
+            --generate-notes

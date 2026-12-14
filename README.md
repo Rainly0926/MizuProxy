@@ -1,45 +1,45 @@
 # MizuProxy
 
-A lightweight macOS menu bar proxy controller for [Mihomo (Clash.Meta)](https://github.com/MetaCubeX/mihomo), built with SwiftUI `MenuBarExtra`.
+A lightweight menu bar / system tray proxy controller for [Mihomo (Clash.Meta)](https://github.com/MetaCubeX/mihomo), supporting **macOS (native SwiftUI)**, **Windows**, and **Linux**.
 
 ## Features
 
-- **Menu Bar Native**: Pure `LSUIElement` macOS menu bar app with live upload/download speed display.
-- **Mihomo Process Management**: Automatically locates the `mihomo` binary, initializes `~/.config/mizuproxy/config.yaml`, and manages the core lifecycle and logs.
-- **System Proxy Control**: One-click HTTP / HTTPS / SOCKS system proxy toggling via `networksetup`.
-- **Policy Groups & Delay Testing**: Switch proxy modes (`Rule` / `Global` / `Direct`), select nodes per group, and run concurrent latency checks via Mihomo REST API.
-
-## Requirements
-
-- macOS 14.0+ (Apple Silicon / Intel)
-- Swift 6.0+ / Xcode Command Line Tools
-- `mihomo` core:
-  ```bash
-  brew install mihomo
-  ```
+- **Native Tray / Menu Bar**: macOS `MenuBarExtra` (`LSUIElement`) + Windows/Linux Electron system tray popover.
+- **Mihomo Process Management**: Locates `mihomo` / `mihomo.exe`, initializes `~/.config/mizuproxy/config.yaml`, and manages core lifecycle & logs.
+- **Cross-OS System Proxy**:
+  - **macOS**: `networksetup`
+  - **Windows**: `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings` registry
+  - **Linux**: `gsettings` (`org.gnome.system.proxy`)
+- **Policy Groups & Delay Testing**: Switch modes (`Rule` / `Global` / `Direct`), select nodes, test latency, and stream `/traffic`.
 
 ## Build & Run
 
-```bash
-# Build debug binary
-swift build
+### macOS (Native SwiftUI)
 
-# Package release MizuProxy.app
+```bash
 ./scripts/bundle_app.sh
 open build/MizuProxy.app
+```
+
+### Windows / Linux (`desktop/`)
+
+```bash
+cd desktop
+npm install
+npm start
+
+# Build distributables
+npm run build:win    # Windows portable .exe
+npm run build:linux  # Linux .AppImage
 ```
 
 ## Project Structure
 
 ```text
 MizuProxy/
-├── Sources/MizuProxy/
-│   ├── App/        # MenuBarExtra entry point
-│   ├── Core/       # Process manager, system proxy, central store
-│   ├── Models/     # Mihomo API & proxy data models
-│   ├── Network/    # REST API & traffic stream client
-│   └── Views/      # Ice-blue SwiftUI menu bar UI
-├── scripts/
-│   └── bundle_app.sh
+├── Sources/MizuProxy/        # Native macOS SwiftUI MenuBarExtra app
+├── desktop/                  # Cross-platform Windows / Linux / macOS Electron tray app
+├── scripts/bundle_app.sh     # macOS .app bundler
+├── .github/workflows/        # Multi-OS CI release pipeline (macOS / Windows / Linux)
 └── Package.swift
 ```
